@@ -93,6 +93,8 @@ test.describe('超级辣锅底选项 - E2E 验收测试', () => {
     // Click the risk warning overlay (last data-state=open overlay = risk warning's overlay)
     // Use force:true to bypass actionability checks since overlay intercepts events by design
     const overlay = page.locator('[data-state="open"][aria-hidden="true"]').last()
+    // 等待风险提示遮罩入场动画结束，确保新弹窗层级已注册，避免点击时同时关闭下层规格弹窗
+    await overlay.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
     await overlay.click({ force: true, position: { x: 5, y: 5 } })
     // Dialog closed
     await expect(page.getByText('风险提示')).not.toBeVisible()

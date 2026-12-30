@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useReducer, useState } from 'react'
 import i18next from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { ClipboardList, ConciergeBell, LayoutDashboard, Menu as MenuIcon, ShoppingBasket } from 'lucide-react'
@@ -61,6 +61,17 @@ export default function App() {
   const navigate = useCallback((view: ViewName) => dispatch({ type: 'SET_VIEW', view }), [])
   useViewRoute(state.view, { onNavigate: navigate, canView })
 
+  // 视图切换（含浏览器前进/后退）时立即回到顶部，避免新视图继承上一视图的滚动偏移；
+  // 显式 behavior: 'instant' 以绕过 html { scroll-behavior: smooth }，常规与老人模式均立即生效
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [state.view])
+
+  // 由应用统一接管滚动位置，避免浏览器前进/后退时恢复旧滚动偏移覆盖上述重置
+  useEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual'
+  }, [])
+
   useEffect(() => {
     document.documentElement.lang = i18n.language === 'zh' ? 'zh-CN' : 'en'
     document.title = t('common.title')
@@ -83,15 +94,22 @@ export default function App() {
   }
   const handleToggleElderly = () => {
     toggleElderly()
-    dispatch({ type: 'SET_MESSAGE', message: elderly ? '已切换为常规模式' : '已切换为老人模式' })
+    dispatch({ type: 'SET_MESSAGE', message: t(elderly ? 'message.elderly_off' : 'message.elderly_on') })
   }
 
   if (state.view === 'home' || !state.table) {
-    return <HomeView onBind={(table) => dispatch({ type: 'BIND_TABLE', table })} />
+    return <HomeView elderly={elderly} onToggleElderly={handleToggleElderly} onBind={(table) => dispatch({ type: 'BIND_TABLE', table })} />
   }
 
   if (state.view === 'welcome') {
-    return <WelcomeView table={state.table!} onEnter={() => dispatch({ type: 'SET_VIEW', view: 'menu' })} />
+    return (
+      <WelcomeView
+        table={state.table!}
+        elderly={elderly}
+        onToggleElderly={handleToggleElderly}
+        onEnter={() => dispatch({ type: 'SET_VIEW', view: 'menu' })}
+      />
+    )
   }
 
   return (
@@ -111,7 +129,7 @@ export default function App() {
 
       {state.view === 'menu' && (
         <main className="mx-auto grid max-w-7xl gap-6 px-4 py-5 pb-28 lg:grid-cols-3 lg:px-6 lg:py-7 lg:pb-8">
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <MenuView diners={state.diners} soldOut={state.soldOut} onAdd={(item) => dispatch({ type: 'ADD_CART', item })} />
           </div>
           <aside className="hidden lg:block">

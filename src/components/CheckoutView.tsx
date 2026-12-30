@@ -24,7 +24,7 @@ export function CheckoutView({ items, paid, onPay, onBack }: CheckoutViewProps) 
   ]
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-6 lg:py-10">
+    <main className="mx-auto max-w-4xl px-4 py-6 pb-28 lg:py-10">
       <button onClick={onBack} className="mb-5 text-sm font-bold text-charcoal-500 hover:text-chili-500">← {t('checkout.back')}</button>
       <div className="grid gap-5 lg:grid-cols-5">
         <section className="rounded-3xl bg-white p-5 shadow-card lg:col-span-3">
