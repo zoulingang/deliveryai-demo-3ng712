@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Check, ChevronRight, MapPin, QrCode, Sparkles, Users } from 'lucide-react'
 import hotpot from '@/assets/hotpot.jpg'
 import { Button } from '@/components/ui/button'
+import { ElderlyToggle } from '@/components/ElderlyToggle'
 
 const tableOptions = [
   { code: 'A08', areaKey: 'bind.area.hall', seats: 4 },
@@ -10,15 +11,22 @@ const tableOptions = [
   { code: 'D03', areaKey: 'bind.area.window', seats: 6 },
 ]
 
-interface HomeViewProps { onBind: (table: string) => void }
+interface HomeViewProps {
+  elderly: boolean
+  onToggleElderly: () => void
+  onBind: (table: string) => void
+}
 
-export function HomeView({ onBind }: HomeViewProps) {
+export function HomeView({ elderly, onToggleElderly, onBind }: HomeViewProps) {
   const { t } = useTranslation()
   return (
-    <main className="relative min-h-screen overflow-hidden bg-rice-100 paper-noise">
+    <main className="relative flex min-h-screen flex-col overflow-hidden bg-rice-100 paper-noise">
       <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-chili-100 blur-3xl" />
       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-amber-100 blur-3xl" />
-      <div className="relative mx-auto grid min-h-screen max-w-6xl items-center gap-10 px-5 py-10 lg:grid-cols-2 lg:px-10">
+      <div className="relative mx-auto flex w-full max-w-6xl justify-end px-5 pt-4 lg:px-10 lg:pt-5">
+        <ElderlyToggle elderly={elderly} onToggle={onToggleElderly} />
+      </div>
+      <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-5 py-6 lg:grid-cols-2 lg:px-10 lg:py-8">
         <section className="animate-rise">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-chili-500/20 bg-white/80 px-3 py-2 text-xs font-bold text-chili-600 shadow-sm">
             <Sparkles size={14} /> {t('common.concept_badge')}

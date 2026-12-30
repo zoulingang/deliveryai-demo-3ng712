@@ -13,14 +13,36 @@ button, input { font: inherit; }
 /* 老人模式全局基础：放大字号约 1.25 倍 */
 .elderly { font-size: 125%; }
 
-/* 老人模式：增强对比度，提升半透明文字不透明度至 WCAG AA（≥ 4.5:1） */
-.elderly .text-rice-200\/40 { color: rgb(243 230 208 / 0.8); }
-.elderly .text-rice-200\/60 { color: rgb(243 230 208 / 0.9); }
-.elderly .text-white\/30 { color: rgb(255 255 255 / 0.75); }
-.elderly .text-white\/40 { color: rgb(255 255 255 / 0.8); }
+/* 老人模式：增强对比度，提升半透明/低对比文字至 WCAG AA（≥ 4.5:1） */
+.elderly .text-rice-200\/40 { color: rgb(243 230 208 / 0.85); }
+.elderly .text-rice-200\/60 { color: rgb(243 230 208 / 0.95); }
+.elderly .text-white\/20 { color: rgb(255 255 255 / 0.7); }
+.elderly .text-white\/30 { color: rgb(255 255 255 / 0.8); }
+.elderly .text-white\/40 { color: rgb(255 255 255 / 0.9); }
+.elderly .opacity-80 { opacity: 1; }
+.elderly .text-chili-500 { color: #c92f21; }
+.elderly .text-amber-500 { color: #8f5a00; }
+.elderly .text-emerald-600 { color: #047857; }
+.elderly .bg-chili-500 { background-color: #c92f21; }
 
-/* 老人模式：主要交互元素触控区域 ≥ 44px */
-.elderly button { min-height: 2.2rem; }
+/* 老人模式：主要交互元素触控区域 ≥ 44px（根字号 20px 下 2.75rem = 55px） */
+.elderly button { min-height: 2.75rem; }
+
+/* 老人模式：减少动效，关闭过渡与动画并取消平滑滚动 */
+html.elderly { scroll-behavior: auto; transition-duration: 0.01ms !important; transition-delay: 0ms !important; }
+.elderly *,
+.elderly *::before,
+.elderly *::after {
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+/* 老人模式：弱化装饰性模糊背景，降低视觉干扰 */
+.elderly .blur-3xl { opacity: 0.35; }
 
 /* 界面状态切换平滑过渡 */
 html { transition: background-color 250ms ease, color 250ms ease, font-size 250ms ease; }
