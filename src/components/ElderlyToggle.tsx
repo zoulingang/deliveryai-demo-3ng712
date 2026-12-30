@@ -16,7 +16,7 @@ export function ElderlyToggle({ elderly, onToggle, className }: ElderlyTogglePro
       type="button"
       onClick={onToggle}
       aria-pressed={elderly}
-      aria-label={elderly ? t('common.elderly_off') : t('common.elderly_on')}
+      aria-label={elderly ? t('common.elderly_active_aria') : t('common.elderly_on')}
       className={cn(
         'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-chili-500',
         elderly

@@ -20,7 +20,7 @@ test.describe('老人模式 - E2E 验收测试', () => {
 
     await enableToggle.click()
     await expect(page.locator('html')).toHaveClass(/elderly/)
-    const disableToggle = page.getByRole('button', { name: '关闭老人模式' })
+    const disableToggle = page.getByRole('button', { name: '老人模式已开启，点击关闭' })
     await expect(disableToggle).toBeVisible()
     await expect(disableToggle).toHaveAttribute('aria-pressed', 'true')
     await expect(disableToggle).toContainText('老人模式已开启')
@@ -40,7 +40,7 @@ test.describe('老人模式 - E2E 验收测试', () => {
 
     await enableToggle.click()
     await expect(page.locator('html')).toHaveClass(/elderly/)
-    const disableToggle = page.getByRole('button', { name: '关闭老人模式' })
+    const disableToggle = page.getByRole('button', { name: '老人模式已开启，点击关闭' })
     await expect(disableToggle).toBeVisible()
     await expect(disableToggle).toHaveAttribute('aria-pressed', 'true')
     await expect(disableToggle).toContainText('老人模式已开启')
@@ -80,9 +80,9 @@ test.describe('老人模式 - E2E 验收测试', () => {
 
     await page.reload()
     await expect(page.locator('html')).toHaveClass(/elderly/)
-    await expect(page.getByRole('button', { name: '关闭老人模式' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: '老人模式已开启，点击关闭' })).toHaveAttribute('aria-pressed', 'true')
 
-    await page.getByRole('button', { name: '关闭老人模式' }).click()
+    await page.getByRole('button', { name: '老人模式已开启，点击关闭' }).click()
     await expect(page.locator('html')).not.toHaveClass(/elderly/)
     await expect.poll(async () => page.evaluate(() => localStorage.getItem('elderly-mode'))).toBe('false')
 
@@ -101,14 +101,14 @@ test.describe('老人模式 - E2E 验收测试', () => {
     await expect(enableToggle).toContainText('Elderly Mode')
     await enableToggle.click()
     await expect(page.locator('html')).toHaveClass(/elderly/)
-    const disableToggle = page.getByRole('button', { name: 'Turn off Elderly Mode' })
+    const disableToggle = page.getByRole('button', { name: 'Elderly Mode On, click to turn off' })
     await expect(disableToggle).toHaveAttribute('aria-pressed', 'true')
     await expect(disableToggle).toContainText('Elderly Mode On')
 
     // 进入菜单后顶栏老人模式按钮 aria-label 与提示消息均为英文
     await page.getByRole('button', { name: /A08/ }).first().click()
     await expect(page).toHaveURL(/#\/welcome$/)
-    await expect(page.getByRole('button', { name: 'Turn off Elderly Mode' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Elderly Mode On, click to turn off' })).toBeVisible()
     await page.getByRole('button', { name: 'Start Ordering' }).click()
     await expect(page).toHaveURL(/#\/menu$/)
 
