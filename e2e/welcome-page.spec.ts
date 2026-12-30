@@ -1,0 +1,100 @@
+import { test, expect, type Page } from '@playwright/test'
+
+const tableCases = [
+  { code: 'A08', area: '大厅' },
+  { code: 'B12', area: '卡座' },
+  { code: 'C06', area: '包间' },
+  { code: 'D03', area: '窗边' },
+] as const
+
+/** 从首页点击桌台卡片绑定指定桌台，并等待进入欢迎页。 */
+async function bindTable(page: Page, code: string) {
+  await page.goto('/')
+  await page.getByRole('button', { name: new RegExp(`${code} ·`) }).click()
+  await expect(page).toHaveURL(/#\/welcome$/)
+}
+
+/** 断言欢迎页展示指定桌台信息与欢迎内容（默认中文界面）。 */
+async function expectWelcomeContent(page: Page, tableLabel: string) {
+  await expect(page.getByText(`您在 ${tableLabel}`)).toBeVisible()
+  await expect(page.getByText('欢迎光临', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '欢迎光临沸点！', level: 1 })).toBeVisible()
+  await expect(page.getByText('模拟门店')).toBeVisible()
+  await expect(page.getByRole('heading', { name: '沸点 · 星河里店' })).toBeVisible()
+  await expect(page.getByText('营业中')).toBeVisible()
+  await expect(page.getByRole('img', { name: '热气腾腾的火锅', exact: true })).toBeVisible()
+}
+
+test.describe('欢迎页 - E2E 验收测试', () => {
+  test('WELCOME-001: 绑定桌台后欢迎页展示桌台编号、区域与欢迎内容', async ({ page }) => {
+    await bindTable(page, 'B12')
+    await expectWelcomeContent(page, 'B12 · 卡座')
+  })
+
+  for (const [index, { code, area }] of tableCases.entries()) {
+    test(`WELCOME-001.${index + 1}: 桌台 ${code} 编号与区域「${area}」映射正确`, async ({ page }) => {
+      await bindTable(page, code)
+      await expect(page.getByText(`您在 ${code} · ${area}`)).toBeVisible()
+    })
+  }
+
+  test('WELCOME-002: 欢迎页点击「进入点餐」进入菜单页', async ({ page }) => {
+    await bindTable(page, 'B12')
+    await page.getByRole('button', { name: '进入点餐' }).click()
+    await expect(page).toHaveURL(/#\/menu$/)
+    await expect(page.getByRole('heading', { name: '想吃什么，一起点。' })).toBeVisible()
+    await expect(page.getByPlaceholder('搜索锅底、菜品或饮品')).toBeVisible()
+    await expect(page.getByRole('button', { name: '锅底' })).toBeVisible()
+  })
+
+  test('WELCOME-003: 未绑定桌台时站内访问 #/welcome 回落首页', async ({ page }) => {
+    await page.goto('/')
+    await expect(page).toHaveURL(/#\/home$/)
+    // 站内改 hash 触发 hashchange（非深链打开，不触发自动绑定 A08）
+    await page.evaluate(() => {
+      window.location.hash = '#/welcome'
+    })
+    await expect(page).toHaveURL(/#\/home$/)
+    await expect(page.getByRole('button', { name: /A08/ }).first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: '欢迎光临沸点！' })).not.toBeVisible()
+  })
+
+  test('WELCOME-004: 已绑定桌台时 #/welcome 与视图状态双向同步', async ({ page }) => {
+    await bindTable(page, 'B12')
+    await expect(page.getByText('您在 B12 · 卡座')).toBeVisible()
+
+    // 浏览器后退回首页，前进回欢迎页且桌台信息仍可见
+    await page.goBack()
+    await expect(page).toHaveURL(/#\/home$/)
+    await expect(page.getByRole('button', { name: /B12 ·/ })).toBeVisible()
+    await page.goForward()
+    await expect(page).toHaveURL(/#\/welcome$/)
+    await expect(page.getByText('您在 B12 · 卡座')).toBeVisible()
+
+    // 从菜单页站内改 hash 为 #/welcome，展示欢迎页并保持该地址
+    await page.getByRole('button', { name: '进入点餐' }).click()
+    await expect(page).toHaveURL(/#\/menu$/)
+    await page.evaluate(() => {
+      window.location.hash = '#/welcome'
+    })
+    await expect(page).toHaveURL(/#\/welcome$/)
+    await expect(page.getByText('您在 B12 · 卡座')).toBeVisible()
+    await expect(page.getByRole('heading', { name: '欢迎光临沸点！', level: 1 })).toBeVisible()
+  })
+
+  test('WELCOME-005: 直接打开并刷新 #/welcome 深链自动绑定 A08', async ({ page }) => {
+    await page.goto('/#/welcome')
+    await expect(page).toHaveURL(/#\/welcome$/)
+    await expectWelcomeContent(page, 'A08 · 大厅')
+    await page.reload()
+    await expect(page).toHaveURL(/#\/welcome$/)
+    await expectWelcomeContent(page, 'A08 · 大厅')
+  })
+
+  test('WELCOME-006: 首页「快速进入 A08 桌」进入欢迎页', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: '快速进入 A08 桌' }).click()
+    await expect(page).toHaveURL(/#\/welcome$/)
+    await expectWelcomeContent(page, 'A08 · 大厅')
+  })
+})
