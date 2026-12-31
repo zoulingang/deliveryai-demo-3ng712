@@ -11,7 +11,7 @@
 
 ## 技术栈
 
-React 18 · TypeScript ~5.6 · Vite 6 · Tailwind CSS 3.4 · Radix UI（Dialog）· lucide-react · class-variance-authority · i18next（中/英）· Playwright（E2E）。状态用 `useReducer` 内存态管理；ESM；路径别名 `@` → `src/`。
+React 18 · TypeScript ~5.6 · Vite 6 · Tailwind CSS 3.4 · Radix UI（Dialog）· lucide-react · class-variance-authority · i18next（中/英）· Vitest + Testing Library（单元测试）· Playwright（E2E）。状态用 `useReducer` 内存态管理；ESM；路径别名 `@` → `src/`。
 
 ## 目录结构
 
@@ -28,13 +28,16 @@ src/
 ├── hooks/useViewRoute.ts  # 视图 ↔ URL hash 双向同步（含深链接/非法地址纠正）
 ├── lib/utils.ts           # cn（类名合并）、money（¥ 格式化）
 ├── components/            # 页面组件（HomeView/WelcomeView/MenuView/OrderView/CheckoutView 对应各视图）；通用件在 components/ui/（button、dialog），ElderlyToggle 为首页/欢迎页老人模式入口
+├── test/setup.ts          # Vitest 全局 setup（jest-dom、i18n 初始化、jsdom 缺失 API mock）
 └── assets/                # hotpot/broth/beef/vegetables 图片
+src/**/*.test.{ts,tsx}     # 单元测试（Vitest + Testing Library，与被测模块同目录）
 e2e/super-spicy.spec.ts    # 超级辣风险提示 E2E 验收
 e2e/view-routing.spec.ts   # 视图 URL hash 路由 E2E 验收
 e2e/welcome-page.spec.ts   # 欢迎页 E2E 验收（含亲子友好/儿童点餐引导/安全提示）
 e2e/elderly-mode.spec.ts   # 老人模式 E2E 验收
 index.html                 # 入口，含初始化语言的内联脚本
 tailwind.config.js         # 自定义色板；vite.config.ts 配 base './' 与 @ 别名
+vitest.config.ts           # 单元测试配置（jsdom、@ 别名，仅收集 src 下用例）
 playwright.config.ts       # E2E 配置
 ```
 
@@ -72,10 +75,11 @@ playwright.config.ts       # E2E 配置
 | `npm ci` / `npm install` | 安装依赖（缺 `node_modules` 时先装） |
 | `npm run build` | `tsc -b && vite build`，产物到 `dist/` |
 | `npm run lint` | ESLint，零警告通过 |
+| `npm test` | `vitest run`，运行 `src/` 下单元测试（jsdom + Testing Library），不收集 `e2e/` |
 | `npx tsc -b --noEmit` | 仅类型检查 |
 | `npx playwright test` | E2E，webServer 自动拉起 `npm run dev` |
 
-E2E 的执行约束（浏览器来源、报告路径、批量修复、不重跑等）与用例编写/自审规范见 [docs/agent-testing.md](docs/agent-testing.md)。
+单元测试与 E2E 互不干扰：Vitest 只收集 `src/**/*.{test,spec}.{ts,tsx}`，Playwright 的 `testDir` 固定为 `./e2e`。E2E 的执行约束（浏览器来源、报告路径、批量修复、不重跑等）与用例编写/自审规范见 [docs/agent-testing.md](docs/agent-testing.md)。
 
 ## 不要做
 
