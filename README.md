@@ -24,6 +24,7 @@
 - Tailwind CSS
 - Radix UI
 - i18next
+- Vitest + Testing Library
 - Playwright
 
 ## 环境要求
@@ -56,6 +57,9 @@ npm run dev
 # 执行代码检查
 npm run lint
 
+# 执行单元测试
+npm test
+
 # 构建生产版本
 npm run build
 ```
@@ -70,16 +74,18 @@ npm run build
 ├── server/                 # 演示服务端
 ├── src/
 │   ├── assets/             # 图片资源
-│   ├── components/         # 页面及通用组件
+│   ├── components/         # 页面及通用组件（单元测试与组件同目录）
 │   ├── data/               # 菜单等演示数据
 │   ├── hooks/              # React Hooks
 │   ├── state/              # 订单状态管理
+│   ├── test/               # Vitest 全局 setup
 │   ├── App.tsx             # 应用入口组件
 │   ├── i18n.ts             # 中英文文案
 │   └── index.css           # 全局样式
 ├── index.html
 ├── tailwind.config.js
-└── vite.config.ts
+├── vite.config.ts
+└── vitest.config.ts        # 单元测试配置（jsdom + Testing Library）
 ```
 
 ## 预览模式
